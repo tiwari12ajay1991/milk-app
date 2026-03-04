@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     <meta charset="UTF-8">
+    <!-- Viewport for Mobile -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- iOS App Settings -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Milk Manager">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3081/3081840.png">
+    <title>Milk Manager - 1-Click Edition</title>
+    <style>
+        /* ... (Keep all the CSS from the previous version exactly the same) ... */
+        /* I'm omitting CSS here for brevity, use the FULL CSS from the previous message */
+        :root { --primary: #6200EE; --cow-color: #FF9800; --buffalo-color: #2196F3; --bg: #F5F5F5; --card: #FFFFFF; --success: #4CAF50; --danger: #F44336; --warning: #FFC107; --skip-color: #9E9E9E; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg); margin: 0; padding: 10px; display: flex; justify-content: center; }
+        .app-container { background: var(--card); width: 100%; max-width: 450px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; padding: 15px; min-height: 90vh; display: flex; flex-direction: column; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        h1 { margin: 0; font-size: 20px; color: #333; }
+        .header-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            background: #f0f0f0;
+            padding: 5px;
+            border-radius: 8px;
+        }
+        .tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .tab.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .action-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .milk-btn {
+            border: none;
+            padding: 20px 10px;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .milk-btn:active { transform: scale(0.95); }
+        .milk-btn span { font-size: 24px; }
+        .milk-btn small { font-size: 11px; opacity: 0.9; font-weight: normal; }
+        .btn-cow-take { background: linear-gradient(135deg, #FF9800, #FFB74D); }
+        .btn-cow-skip { background: linear-gradient(135deg, #9E9E9E, #BDBDBD); }
+        .btn-buffalo-take { background: linear-gradient(135deg, #2196F3, #64B5F6); }
+        .btn-buffalo-skip { background: linear-gradient(135deg, #9E9E9E, #BDBDBD); }
+        
+        .bill-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .bill-amount { font-size: 28px; font-weight: bold; margin: 5px 0; }
+        .bill-period { font-size: 12px; opacity: 0.9; }
+        
+        .section { display: none; }
+        .section.active { display: block; }
+        
+        .entry-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+        .entry-item {
+            background: #f9f9f9;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+        }
+        .entry-item.cow { border-left-color: var(--cow-color); }
+        .entry-item.buffalo { border-left-color: var(--buffalo-color); }
+        .entry-item.skipped { 
+            border-left-color: #999; 
+            opacity: 0.7;
+            background: #f0f0f0;
+        }
+        .entry-item.away { 
+            border-left-color: var(--warning); 
+            background: #fff8e1;
+        }
+        .entry-info h4 { margin: 0 0 5px 0; font-size: 14px; }
+        .entry-info p { margin: 0; font-size: 12px; color: #666; }
+        .entry-actions {
+            display: flex;
+            gap: 5px;
+        }
+        .btn-small {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .btn-edit { background: var(--warning); color: #333; }
+        .btn-delete { background: var(--danger); color: white; }
+        
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #555;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .rate-display {
+            background: #e3f2fd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+        .rate-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #bbdefb;
+        }
+        .rate-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 350px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .modal-header h3 { margin: 0; }
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        .modal-buttons { 
+            display: flex; 
+            justify-content: space-around; 
+            margin-top: 15px;
+            gap: 10px;
+        }
+        .btn-confirm { 
+            background: var(--success); 
+            color: white; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 5px; 
+            cursor: pointer;
+            flex: 1;
+            font-weight: bold;
+        }
+        .btn-cancel { 
+            background: #ccc; 
+            color: #333; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 5px; 
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .filter-box {
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .filter-row > * { flex: 1; }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .badge-skipped { background: #999; color: white; }
+        .badge-away { background: var(--warning); color: #333; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .stat-card {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value { font-size: 20px; font-weight: bold; color: var(--primary); }
+        .stat-label { font-size: 11px; color: #666; margin-top: 3px; }
+        
+        .away-dates-list {
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .away-date-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            background: #fff8e1;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 2000;
+        }
+        .toast.show { opacity: 1; }
+        
+        .quick-info {
+            background: #E8F5E9;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: #2E7D32;
+            text-align: center;
+        }
+        
+        @media (max-width: 400px) {
+            .app-container { padding: 10px; }
+            h1 { font-size: 18px; }
+            .milk-btn { padding: 15px 5px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1>🥛 Milk Manager</h1>
+        <div>
+            <button class="header-btn" onclick="openRatesModal()">⚙️ Settings</button>
+            <button class="header-btn" onclick="openAwayModal()">🏖️ Away</button>
+        </div>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab active" onclick="switchTab('home')">📱 Home</button>
+        <button class="tab" onclick="switchTab('entries')">📋 Entries</button>
+        <button class="tab" onclick="switchTab('bill')">🧾 Bill</button>
+    </div>
+
+    <!-- HOME TAB -->
+    <div id="homeTab" class="section active">
+        <div class="quick-info" id="quickInfo">
+            ✅ Default: Cow <span id="defaultCowQty">1.0</span>L | Buffalo <span id="defaultBuffaloQty">1.0</span>L
+        </div>
+
+        <div class="action-area">
+            <button class="milk-btn btn-cow-take" onclick="quickEntry('Cow', 'taken')">
+                <span>🐄</span>
+                <div>Cow Milk</div>
+                <small>Tap to Add</small>
+            </button>
+            <button class="milk-btn btn-cow-skip" onclick="quickEntry('Cow', 'skipped')">
+                <span>🐄</span>
+                <div>Cow Skip</div>
+                <small>Tap to Skip</small>
+            </button>
+            <button class="milk-btn btn-buffalo-take" onclick="quickEntry('Buffalo', 'taken')">
+                <span>🐃</span>
+                <div>Buffalo Milk</div>
+                <small>Tap to Add</small>
+            </button>
+            <button class="milk-btn btn-buffalo-skip" onclick="quickEntry('Buffalo', 'skipped')">
+                <span>🐃</span>
+                <div>Buffalo Skip</div>
+                <small>Tap to Skip</small>
+            </button>
+        </div>
+
+        <div class="bill-card">
+            <div>This Month's Bill</div>
+            <div class="bill-amount" id="monthBill">₹0</div>
+            <div class="bill-period" id="monthPeriod">March 2026</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalLiters">0L</div>
+                <div class="stat-label">Total Liters</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="totalEntries">0</div>
+                <div class="stat-label">Entries</div>
+            </div>
+        </div>
+
+        <div style="font-weight: bold; margin-bottom: 8px; font-size: 14px;">Recent Entries</div>
+        <div class="entry-list" id="recentList" style="max-height: 30vh;">
+            <!-- Recent entries here -->
+        </div>
+    </div>
+
+    <!-- ENTRIES TAB -->
+    <div id="entriesTab" class="section">
+        <div class="filter-box">
+            <div class="filter-row">
+                <input type="date" id="filterFrom" onchange="renderEntries()">
+                <input type="date" id="filterTo" onchange="renderEntries()">
+            </div>
+            <div class="filter-row">
+                <select id="filterType" onchange="renderEntries()">
+                    <option value="all">All Types</option>
+                    <option value="Cow">Cow Only</option>
+                    <option value="Buffalo">Buffalo Only</option>
+                </select>
+            </div>
+        </div>
+        <div class="entry-list" id="allEntriesList">
+            <!-- All entries here -->
+        </div>
+    </div>
+
+    <!-- BILL TAB -->
+    <div id="billTab" class="section">
+        <div class="filter-box">
+            <h4 style="margin: 0 0 10px 0;">Generate Bill</h4>
+            <div class="filter-row">
+                <div>
+                    <label style="font-size: 12px;">From Date</label>
+                    <input type="date" id="billFrom">
+                </div>
+                <div>
+                    <label style="font-size: 12px;">To Date</label>
+                    <input type="date" id="billTo">
+                </div>
+            </div>
+            <button class="btn-confirm" onclick="generateBill()" style="width: 100%; margin-top: 10px;">
+                Generate Bill
+            </button>
+        </div>
+
+        <div id="billResult" style="display: none;">
+            <div class="bill-card" style="margin-bottom: 15px;">
+                <div>Total Bill Amount</div>
+                <div class="bill-amount" id="billAmount">₹0</div>
+                <div class="bill-period" id="billPeriodText"></div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="billCowLiters">0L</div>
+                    <div class="stat-label">Cow Milk</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="billBuffaloLiters">0L</div>
+                    <div class="stat-label">Buffalo Milk</div>
+                </div>
+            </div>
+
+            <div style="font-weight: bold; margin-bottom: 8px; font-size: 14px;">Bill Details</div>
+            <div class="entry-list" id="billDetailsList" style="max-height: 40vh;">
+                <!-- Bill details here -->
+            </div>
+            
+            <button class="btn-confirm" onclick="window.print()" style="width: 100%; margin-top: 10px;">
+                🖨️ Print Bill
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Entry Modal (for manual entry) -->
+<div id="entryModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="entryModalTitle">Add Milk Entry</h3>
+            <button class="close-btn" onclick="closeModal('entryModal')">&times;</button>
+        </div>
+        
+        <div class="rate-display">
+            <div class="rate-item">
+                <span>🐄 Cow:</span>
+                <strong>₹<span id="rateCowDisplay">50</span>/L | Default: <span id="defaultCowDisplay">1.0</span>L</strong>
+            </div>
+            <div class="rate-item">
+                <span>🐃 Buffalo:</span>
+                <strong>₹<span id="rateBuffaloDisplay">60</span>/L | Default: <span id="defaultBuffaloDisplay">1.0</span>L</strong>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Milk Type</label>
+            <select id="entryType">
+                <option value="Cow">🐄 Cow Milk</option>
+                <option value="Buffalo">🐃 Buffalo Milk</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="entryDate">
+        </div>
+
+        <div class="form-group">
+            <label>Quantity (Liters)</label>
+            <input type="number" id="entryQuantity" step="0.1" min="0" placeholder="e.g., 1.0">
+        </div>
+
+        <div class="form-group">
+            <label>Entry Type</label>
+            <select id="entryStatus">
+                <option value="taken">✅ Milk Taken</option>
+                <option value="skipped">❌ Skipped (Not Taken)</option>
+            </select>
+        </div>
+
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeModal('entryModal')">Cancel</button>
+            <button class="btn-confirm" onclick="saveEntry()">Save Entry</button>
+        </div>
+    </div>
+</div>
+
+<!-- Rates/Settings Modal -->
+<div id="ratesModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>⚙️ Settings</h3>
+            <button class="close-btn" onclick="closeModal('ratesModal')">&times;</button>
+        </div>
+        
+        <div style="margin-bottom: 15px; padding: 10px; background: #E3F2FD; border-radius: 8px;">
+            <strong style="color: #1976D2;">📍 Set your default values below</strong>
+            <p style="font-size: 12px; color: #666; margin: 5px 0 0 0;">These will be used for 1-click daily entries</p>
+        </div>
+
+        <div class="form-group">
+            <label>🐄 Cow Milk Rate (₹ per liter)</label>
+            <input type="number" id="cowRateInput" placeholder="Enter Cow Rate" value="50">
+        </div>
+
+        <div class="form-group">
+            <label>🐄 Cow Default Quantity (Liters)</label>
+            <input type="number" id="cowQtyInput" step="0.1" placeholder="Default quantity" value="1.0">
+        </div>
+
+        <div class="form-group">
+            <label>🐃 Buffalo Milk Rate (₹ per liter)</label>
+            <input type="number" id="buffaloRateInput" placeholder="Enter Buffalo Rate" value="60">
+        </div>
+
+        <div class="form-group">
+            <label>🐃 Buffalo Default Quantity (Liters)</label>
+            <input type="number" id="buffaloQtyInput" step="0.1" placeholder="Default quantity" value="1.0">
+        </div>
+
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeModal('ratesModal')">Cancel</button>
+            <button class="btn-confirm" onclick="saveRates()">Save Settings</button>
+        </div>
+    </div>
+</div>
+
+<!-- Away Dates Modal -->
+<div id="awayModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🏖️ Away Dates</h3>
+            <button class="close-btn" onclick="closeModal('awayModal')">&times;</button>
+        </div>
+        
+        <p style="font-size: 13px; color: #666; margin-bottom: 15px;">
+            Mark dates when you won't need milk. These will be auto-skipped.
+        </p>
+
+        <div class="form-group">
+            <label>From Date</label>
+            <input type="date" id="awayFromDate">
+        </div>
+
+        <div class="form-group">
+            <label>To Date</label>
+            <input type="date" id="awayToDate">
+        </div>
+
+        <button class="btn-confirm" onclick="addAwayDates()" style="width: 100%; margin-bottom: 15px;">
+            Add Away Period
+        </button>
+
+        <div style="font-weight: bold; margin-bottom: 8px; font-size: 13px;">Away Periods:</div>
+        <div class="away-dates-list" id="awayDatesList">
+            <!-- Away dates here -->
+        </div>
+
+        <div class="modal-buttons" style="margin-top: 15px;">
+            <button class="btn-cancel" onclick="closeModal('awayModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Entry Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Entry</h3>
+            <button class="close-btn" onclick="closeModal('editModal')">&times;</button>
+        </div>
+        
+        <input type="hidden" id="editId">
+        
+        <div class="form-group">
+            <label>Milk Type</label>
+            <select id="editType">
+                <option value="Cow">🐄 Cow Milk</option>
+                <option value="Buffalo">🐃 Buffalo Milk</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Date</label>
+            <input type="date" id="editDate">
+        </div>
+
+        <div class="form-group">
+            <label>Quantity (Liters)</label>
+            <input type="number" id="editQuantity" step="0.1" min="0">
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select id="editStatus">
+                <option value="taken">✅ Milk Taken</option>
+                <option value="skipped">❌ Skipped (Not Taken)</option>
+            </select>
+        </div>
+
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeModal('editModal')">Cancel</button>
+            <button class="btn-confirm" onclick="updateEntry()">Update</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast">Entry Saved!</div>
+
+<script>
+// State Management
+let entries = JSON.parse(localStorage.getItem('milkEntries')) || [];
+let settings = JSON.parse(localStorage.getItem('milkSettings')) || { 
+    cowRate: 50, 
+    cowQty: 1.0, 
+    buffaloRate: 60, 
+    buffaloQty: 1.0 
+};
+let awayDates = JSON.parse(localStorage.getItem('awayDates')) || [];
+let currentEditId = null;
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('entryDate').value = today;
+    document.getElementById('billFrom').value = getFirstDayOfMonth();
+    document.getElementById('billTo').value = today;
+    document.getElementById('filterFrom').value = getFirstDayOfMonth();
+    document.getElementById('filterTo').value = today;
+    
+    updateSettingsDisplay();
+    renderAll();
+});
+
+function getFirstDayOfMonth() {
+    const date = new Date();
+    return new Date(date.getFullYear(), date.getMonth(), 1).toISOString().split('T')[0];
+}
+
+function switchTab(tabName) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    
+    event.target.classList.add('active');
+    document.getElementById(tabName + 'Tab').classList.add('active');
+    
+    if (tabName === 'entries') renderEntries();
+}
+
+function updateSettingsDisplay() {
+    document.getElementById('rateCowDisplay').textContent = settings.cowRate;
+    document.getElementById('rateBuffaloDisplay').textContent = settings.buffaloRate;
+    document.getElementById('defaultCowDisplay').textContent = settings.cowQty;
+    document.getElementById('defaultBuffaloDisplay').textContent = settings.buffaloQty;
+    document.getElementById('defaultCowQty').textContent = settings.cowQty;
+    document.getElementById('defaultBuffaloQty').textContent = settings.buffaloQty;
+    document.getElementById('cowRateInput').value = settings.cowRate;
+    document.getElementById('cowQtyInput').value = settings.cowQty;
+    document.getElementById('buffaloRateInput').value = settings.buffaloRate;
+    document.getElementById('buffaloQtyInput').value = settings.buffaloQty;
+}
+
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// 1-CLICK ENTRY FUNCTION
+function quickEntry(type, status) {
+    const today = new Date().toISOString().split('T')[0];
+    const quantity = type === 'Cow' ? settings.cowQty : settings.buffaloQty;
+    const rate = type === 'Cow' ? settings.cowRate : settings.buffaloRate;
+    const total = status === 'taken' ? quantity * rate : 0;
+    
+    // Check if entry already exists for today
+    const existingIndex = entries.findIndex(e => e.date === today && e.type === type);
+    
+    if (existingIndex >= 0) {
+        if (!confirm(`Entry for ${type} today already exists. Update it?`)) {
+            return;
+        }
+        entries.splice(existingIndex, 1);
+    }
+    
+    const entry = {
+        id: Date.now(),
+        date: today,
+        type: type,
+        quantity: status === 'taken' ? quantity : 0,
+        status: status,
+        rate: rate,
+        total: total,
+        isAway: false,
+        isQuick: true
+    };
+    
+    entries.push(entry);
+    entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+    localStorage.setItem('milkEntries', JSON.stringify(entries));
+    
+    const actionText = status === 'taken' ? 'Added' : 'Skipped';
+    showToast(`${type} ${actionText} - ${quantity}L @ ₹${rate}`);
+    renderAll();
+}
+
+function openModal(id) {
+    document.getElementById(id).style.display = 'flex';
+}
+
+function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+}
+
+function openRatesModal() {
+    updateSettingsDisplay();
+    openModal('ratesModal');
+}
+
+function saveRates() {
+    const cowRate = parseFloat(document.getElementById('cowRateInput').value);
+    const cowQty = parseFloat(document.getElementById('cowQtyInput').value);
+    const buffaloRate = parseFloat(document.getElementById('buffaloRateInput').value);
+    const buffaloQty = parseFloat(document.getElementById('buffaloQtyInput').value);
+    
+    if (cowRate > 0 && buffaloRate > 0 && cowQty >= 0 && buffaloQty >= 0) {
+        settings = { cowRate, cowQty, buffaloRate, buffaloQty };
+        localStorage.setItem('milkSettings', JSON.stringify(settings));
+        updateSettingsDisplay();
+        closeModal('ratesModal');
+        renderAll();
+        showToast('Settings saved successfully!');
+    } else {
+        alert('Please enter valid values');
+    }
+}
+
+function openAwayModal() {
+    renderAwayDates();
+    openModal('awayModal');
+}
+
+function addAwayDates() {
+    const from = document.getElementById('awayFromDate').value;
+    const to = document.getElementById('awayToDate').value;
+    
+    if (from && to && from <= to) {
+        awayDates.push({ id: Date.now(), from, to });
+        awayDates.sort((a, b) => new Date(a.from) - new Date(b.from));
+        localStorage.setItem('awayDates', JSON.stringify(awayDates));
+        renderAwayDates();
+        createSkipEntriesForAway(from, to);
+        document.getElementById('awayFromDate').value = '';
+        document.getElementById('awayToDate').value = '';
+        showToast('Away dates added!');
+    } else {
+        alert('Please select valid dates');
+    }
+}
+
+function createSkipEntriesForAway(from, to) {
+    const fromDate = new Date(from);
+    const toDate = new Date(to);
+    
+    for (let d = new Date(fromDate); d <= toDate; d.setDate(d.getDate() + 1)) {
+        const dateStr = d.toISOString().split('T')[0];
+        const exists = entries.some(e => e.date === dateStr);
+        if (!exists) {
+            entries.push({
+                id: Date.now() + Math.random(),
+                date: dateStr,
+                type: 'Cow',
+                quantity: 0,
+                status: 'skipped',
+                rate: settings.cowRate,
+                total: 0,
+                isAway: true
+            });
+        }
+    }
+    
+    entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+    localStorage.setItem('milkEntries', JSON.stringify(entries));
+    renderAll();
+}
+
+function removeAwayDate(id) {
+    awayDates = awayDates.filter(a => a.id !== id);
+    localStorage.setItem('awayDates', JSON.stringify(awayDates));
+    renderAwayDates();
+}
+
+function renderAwayDates() {
+    const list = document.getElementById('awayDatesList');
+    list.innerHTML = '';
+    
+    if (awayDates.length === 0) {
+        list.innerHTML = '<p style="font-size: 12px; color: #999; text-align: center;">No away dates set</p>';
+        return;
+    }
+    
+    awayDates.forEach(away => {
+        const div = document.createElement('div');
+        div.className = 'away-date-item';
+        div.innerHTML = `
+            <span>📅 ${formatDate(away.from)} - ${formatDate(away.to)}</span>
+            <button class="btn-small btn-delete" onclick="removeAwayDate(${away.id})">✕</button>
+        `;
+        list.appendChild(div);
+    });
+}
+
+function openEntryModal(type = 'Cow') {
+    document.getElementById('entryType').value = type;
+    document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('entryQuantity').value = type === 'Cow' ? settings.cowQty : settings.buffaloQty;
+    document.getElementById('entryStatus').value = 'taken';
+    document.getElementById('entryModalTitle').textContent = 'Add Milk Entry';
+    openModal('entryModal');
+}
+
+function saveEntry() {
+    const type = document.getElementById('entryType').value;
+    const date = document.getElementById('entryDate').value;
+    const quantity = parseFloat(document.getElementById('entryQuantity').value) || 0;
+    const status = document.getElementById('entryStatus').value;
+    
+    if (!date) {
+        alert('Please select a date');
+        return;
+    }
+    
+    if (status === 'taken' && quantity <= 0) {
+        alert('Please enter a valid quantity');
+        return;
+    }
+    
+    const rate = type === 'Cow' ? settings.cowRate : settings.buffaloRate;
+    const total = status === 'taken' ? quantity * rate : 0;
+    
+    const existingIndex = entries.findIndex(e => e.date === date && e.type === type);
+    
+    const entry = {
+        id: existingIndex >= 0 ? entries[existingIndex].id : Date.now(),
+        date,
+        type,
+        quantity,
+        status,
+        rate,
+        total,
+        isAway: false,
+        isQuick: false
+    };
+    
+    if (existingIndex >= 0) {
+        entries[existingIndex] = entry;
+    } else {
+        entries.push(entry);
+    }
+    
+    entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+    localStorage.setItem('milkEntries', JSON.stringify(entries));
+    
+    closeModal('entryModal');
+    showToast('Entry saved!');
+    renderAll();
+}
+
+function editEntry(id) {
+    const entry = entries.find(e => e.id === id);
+    if (!entry) return;
+    
+    currentEditId = id;
+    document.getElementById('editId').value = id;
+    document.getElementById('editType').value = entry.type;
+    document.getElementById('editDate').value = entry.date;
+    document.getElementById('editQuantity').value = entry.quantity;
+    document.getElementById('editStatus').value = entry.status || 'taken';
+    
+    openModal('editModal');
+}
+
+function updateEntry() {
+    const id = parseFloat(document.getElementById('editId').value);
+    const type = document.getElementById('editType').value;
+    const date = document.getElementById('editDate').value;
+    const quantity = parseFloat(document.getElementById('editQuantity').value) || 0;
+    const status = document.getElementById('editStatus').value;
+    
+    const index = entries.findIndex(e => e.id === id);
+    if (index < 0) return;
+    
+    const rate = type === 'Cow' ? settings.cowRate : settings.buffaloRate;
+    const total = status === 'taken' ? quantity * rate : 0;
+    
+    entries[index] = {
+        ...entries[index],
+        type,
+        date,
+        quantity,
+        status,
+        rate,
+        total
+    };
+    
+    entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+    localStorage.setItem('milkEntries', JSON.stringify(entries));
+    
+    closeModal('editModal');
+    showToast('Entry updated!');
+    renderEntries();
+    renderAll();
+}
+
+function deleteEntry(id) {
+    if (confirm('Are you sure you want to delete this entry?')) {
+        entries = entries.filter(e => e.id !== id);
+        localStorage.setItem('milkEntries', JSON.stringify(entries));
+        showToast('Entry deleted!');
+        renderEntries();
+        renderAll();
+    }
+}
+
+function renderAll() {
+    renderRecentEntries();
+    renderMonthStats();
+}
+
+function renderRecentEntries() {
+    const list = document.getElementById('recentList');
+    list.innerHTML = '';
+    
+    const recent = entries.slice(0, 5);
+    
+    if (recent.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No entries yet. Tap a button above to add!</p>';
+        return;
+    }
+    
+    recent.forEach(entry => {
+        list.appendChild(createEntryElement(entry, false));
+    });
+}
+
+function renderEntries() {
+    const list = document.getElementById('allEntriesList');
+    list.innerHTML = '';
+    
+    const from = document.getElementById('filterFrom').value;
+    const to = document.getElementById('filterTo').value;
+    const type = document.getElementById('filterType').value;
+    
+    let filtered = entries;
+    
+    if (from) filtered = filtered.filter(e => e.date >= from);
+    if (to) filtered = filtered.filter(e => e.date <= to);
+    if (type !== 'all') filtered = filtered.filter(e => e.type === type);
+    
+    filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+    
+    if (filtered.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No entries found</p>';
+        return;
+    }
+    
+    filtered.forEach(entry => {
+        list.appendChild(createEntryElement(entry, true));
+    });
+}
+
+function createEntryElement(entry, showActions) {
+    const div = document.createElement('div');
+    div.className = `entry-item ${entry.type.toLowerCase()} ${entry.status === 'skipped' ? 'skipped' : ''} ${entry.isAway ? 'away' : ''}`;
+    
+    const statusBadge = entry.status === 'skipped' ? '<span class="badge badge-skipped">SKIPPED</span>' : 
+                        entry.isAway ? '<span class="badge badge-away">AWAY</span>' : 
+                        entry.isQuick ? '<span class="badge" style="background:#4CAF50;color:white">QUICK</span>' : '';
+    
+    div.innerHTML = `
+        <div class="entry-info">
+            <h4>
+                ${entry.type === 'Cow' ? '🐄' : '🐃'} ${entry.type}
+                ${statusBadge}
+            </h4>
+            <p>📅 ${formatDate(entry.date)} | ${entry.quantity}L @ ₹${entry.rate}/L</p>
+            <p style="font-weight: bold; color: ${entry.status === 'skipped' ? '#999' : 'var(--primary)'}">
+                ${entry.status === 'skipped' ? 'Not Taken' : '₹' + entry.total.toFixed(2)}
+            </p>
+        </div>
+        ${showActions ? `
+        <div class="entry-actions">
+            <button class="btn-small btn-edit" onclick="editEntry(${entry.id})">Edit</button>
+            <button class="btn-small btn-delete" onclick="deleteEntry(${entry.id})">Delete</button>
+        </div>
+        ` : ''}
+    `;
+    
+    return div;
+}
+
+function renderMonthStats() {
+    const now = new Date();
+    const currentMonth = now.getMonth();
+    const currentYear = now.getFullYear();
+    
+    const monthEntries = entries.filter(e => {
+        const d = new Date(e.date);
+        return d.getMonth() === currentMonth && d.getFullYear() === currentYear && e.status !== 'skipped';
+    });
+    
+    const totalBill = monthEntries.reduce((sum, e) => sum + e.total, 0);
+    const totalLiters = monthEntries.reduce((sum, e) => sum + e.quantity, 0);
+    
+    document.getElementById('monthBill').textContent = '₹' + totalBill.toFixed(2);
+    document.getElementById('monthPeriod').textContent = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    document.getElementById('totalLiters').textContent = totalLiters.toFixed(1) + 'L';
+    document.getElementById('totalEntries').textContent = monthEntries.length;
+}
+
+function generateBill() {
+    const from = document.getElementById('billFrom').value;
+    const to = document.getElementById('billTo').value;
+    
+    if (!from || !to || from > to) {
+        alert('Please select valid date range');
+        return;
+    }
+    
+    const filtered = entries.filter(e => {
+        return e.date >= from && e.date <= to && e.status !== 'skipped';
+    });
+    
+    filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
+    
+    const totalBill = filtered.reduce((sum, e) => sum + e.total, 0);
+    const cowLiters = filtered.filter(e => e.type === 'Cow').reduce((sum, e) => sum + e.quantity, 0);
+    const buffaloLiters = filtered.filter(e => e.type === 'Buffalo').reduce((sum, e) => sum + e.quantity, 0);
+    
+    document.getElementById('billAmount').textContent = '₹' + totalBill.toFixed(2);
+    document.getElementById('billPeriodText').textContent = `${formatDate(from)} - ${formatDate(to)}`;
+    document.getElementById('billCowLiters').textContent = cowLiters.toFixed(1) + 'L';
+    document.getElementById('billBuffaloLiters').textContent = buffaloLiters.toFixed(1) + 'L';
+    
+    const list = document.getElementById('billDetailsList');
+    list.innerHTML = '';
+    
+    if (filtered.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">No entries in this period</p>';
+    } else {
+        filtered.forEach(entry => {
+            const div = document.createElement('div');
+            div.className = 'entry-item ' + entry.type.toLowerCase();
+            div.style.marginBottom = '5px';
+            div.innerHTML = `
+                <div class="entry-info">
+                    <h4>${entry.type === 'Cow' ? '🐄' : '🐃'} ${entry.type}</h4>
+                    <p>${formatDate(entry.date)} | ${entry.quantity}L × ₹${entry.rate}</p>
+                </div>
+                <div style="font-weight: bold;">₹${entry.total.toFixed(2)}</div>
+            `;
+            list.appendChild(div);
+        });
+    }
+    
+    document.getElementById('billResult').style.display = 'block';
+}
+
+function formatDate(dateStr) {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+// Close modals on outside click
+window.onclick = function(event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+    }
+}
+</script>
+
+</body>
+</html>
